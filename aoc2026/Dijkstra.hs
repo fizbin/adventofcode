@@ -12,7 +12,6 @@ module Dijkstra
   ) where
 
 import Data.IntMap.Strict qualified as IM
-import Data.List
 import Data.PQueue.Min qualified as PM
 import Data.Set qualified as S
 
