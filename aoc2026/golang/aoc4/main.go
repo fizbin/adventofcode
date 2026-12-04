@@ -40,15 +40,16 @@ func part2(data []string) any {
 	return needed(strings.Join(data, ""))
 }
 
-func needed(barcode string) int {
-	for iLen := 1; true; iLen++ {
+func needed(barcodeStr string) int {
+	barcode := []byte(barcodeStr)
+	for iLen := 1; iLen <= len(barcode); iLen++ {
 		foundIt := true
-		iArray := make([]rune, iLen)
+		iArray := bytes.Clone(barcode[:iLen])
 		for idx, ch := range barcode {
 			if ch == '?' {
 				continue
 			}
-			if iArray[idx%iLen] == 0 {
+			if iArray[idx%iLen] == '?' {
 				iArray[idx%iLen] = ch
 			} else if iArray[idx%iLen] != ch {
 				foundIt = false
