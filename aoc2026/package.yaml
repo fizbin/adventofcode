@@ -44,7 +44,7 @@ executables:
           ghc-options: ["-rtsopts"]
   aoc2: { <<: *aocexe, "main": "aoc2.hs" }
   aoc3: { <<: *aocexe, "main": "aoc3.hs" }
-  # aoc4: { <<: *aocexe, "main": "aoc4.hs" }
+  aoc4: { <<: *aocexe, "main": "aoc4.hs" }
   # aoc5: { <<: *aocexe, "main": "aoc5.hs" }
   # aoc5b: { <<: *aocexe, "main": "aoc5b.hs" }
   # aoc6: { <<: *aocexe, "main": "aoc6.hs" }
