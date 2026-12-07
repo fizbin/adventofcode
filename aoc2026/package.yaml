@@ -46,8 +46,7 @@ executables:
   aoc3: { <<: *aocexe, "main": "aoc3.hs" }
   aoc4: { <<: *aocexe, "main": "aoc4.hs" }
   aoc5: { <<: *aocexe, "main": "aoc5.hs" }
-  # aoc5b: { <<: *aocexe, "main": "aoc5b.hs" }
-  # aoc6: { <<: *aocexe, "main": "aoc6.hs" }
+  aoc6: { <<: *aocexe, "main": "aoc6.hs" }
   # aoc7: { <<: *aocexe, "main": "aoc7.hs" }
   # aoc7b: { <<: *aocexe, "main": "aoc7b.hs" }
   # aoc8: { <<: *aocexe, "main": "aoc8.hs" }
