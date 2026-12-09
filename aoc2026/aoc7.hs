@@ -11,7 +11,6 @@ import Data.Maybe (mapMaybe)
 import Data.Set qualified as S
 import System.Environment (getArgs)
 import Text.ParserCombinators.ReadP qualified as RP
-import Debug.Trace (trace, traceM)
 
 data PtInfo
   = Exact String (Int, Int)
@@ -107,7 +106,7 @@ part1 infos = go M.empty
       Nothing -> let worldAdditions = M.fromList $ concatMap (runPI world) infos in go (M.union world worldAdditions)
 
 graphClasses :: [(String, String, (Int, Int))] -> M.Map String (String, (Int, Int))
-graphClasses edges = (\x -> trace ("Name count: " ++ show (M.size x)) x) $ go initialClasses initialClassesInv
+graphClasses edges = go initialClasses initialClassesInv
   where
     initialClasses :: M.Map String String
     initialClasses = M.fromList $ map (\v -> (v, v)) $ S.toList $ S.fromList $ concatMap (\(a, b, _) -> [a, b]) edges
@@ -116,7 +115,7 @@ graphClasses edges = (\x -> trace ("Name count: " ++ show (M.size x)) x) $ go in
     go :: M.Map String String -> M.Map String (M.Map String (Int, Int)) -> M.Map String (String, (Int, Int))
     go classification classificationInv = case runState (goWorker classification classificationInv) True of
       ((classification', cI'), False) -> go classification' cI'
-      ((_, ansP), True) -> trace ("component count:" ++ show (M.size ansP))$ M.fromList $ concatMap (\(cs, mems) -> map (\(pt, off) -> (pt, (cs, off))) (M.toList mems)) $ M.toList ansP
+      ((_, ansP), True) -> M.fromList $ concatMap (\(cs, mems) -> map (\(pt, off) -> (pt, (cs, off))) (M.toList mems)) $ M.toList ansP
     goWorker classes classesInv =
       foldM
         ( \(c, cI) (a, b, off) -> case (M.lookup a c, M.lookup b c) of
@@ -191,7 +190,6 @@ xformByRunning rules = go M.empty
 
 part2 :: [PtInfo] -> IO ()
 part2 rules =
-  traceM ("Nrules:" ++ show (length rules)) >>
   case mapMaybe isTargetRule rules of
     (a : _) -> putStrLn $ show (fst a) ++ "," ++ show (snd a)
     [] -> part2 (xformByRunning $ munchRules rules)
