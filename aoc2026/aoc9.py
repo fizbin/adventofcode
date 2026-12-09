@@ -13,6 +13,22 @@ OBSTRUCTION_BY_CHAR = {"7": 10, "F": 3, "-": 6, "J": 12, "|": 9, "L": 5, "#": 15
 
 COST_BY_CHAR = {"7": 7, "F": 5, "-": 3, "J": 13, "|": 2, "L": 11, "#": 0, ".": 0}
 
+NBS_BY_CHAR = {}
+
+
+def init():
+    for ch, obs in OBSTRUCTION_BY_CHAR.items():
+        nbs = []
+        for weight, (xo, yo) in [
+            (1, (0, -1)),
+            (2, (-1, 0)),
+            (8, (0, 1)),
+            (4, (1, 0)),
+        ]:
+            if weight & obs == 0:
+                nbs.append((xo, yo))
+        NBS_BY_CHAR[ch] = nbs
+
 
 def part1(data):
     grid = [["#"] + list(line) + ["#"] for line in data]
@@ -87,39 +103,11 @@ def works_with_neighbors(grid, spot, ch):
     return obs_compat and trace_compat
 
 
-def is_one_loop(grid):
-    graph = {}
-    for x, row in enumerate(grid):
-        for y, ch in enumerate(row):
-            if ch != "#":
-                assert ch != "."
-                obs = OBSTRUCTION_BY_CHAR[ch]
-                nbs = []
-                for weight, (xo, yo) in [
-                    (1, (0, -1)),
-                    (2, (-1, 0)),
-                    (8, (0, 1)),
-                    (4, (1, 0)),
-                ]:
-                    if weight & obs == 0:
-                        nbs.append(((x + xo), (y + yo)))
-                graph[(x, y)] = nbs
-    found = set()
-    border = [min(d for d in graph)]
-    while len(border) > 0:
-        working = border
-        border = []
-        for dot in working:
-            for nb in graph[dot]:
-                if nb not in found:
-                    found.add(nb)
-                    border.append(nb)
-    return len(found) == len(graph)
-
-
 def isolated_loop_at(grid, start):
     found = set()
     border = [start]
+    dot_found = None
+
     while len(border) > 0:
         working = border
         border = []
@@ -129,17 +117,8 @@ def isolated_loop_at(grid, start):
             assert ch != "#"
             if ch == ".":
                 return False
-            obs = OBSTRUCTION_BY_CHAR[ch]
-            nbs = []
-            for weight, (xo, yo) in [
-                (1, (0, -1)),
-                (2, (-1, 0)),
-                (8, (0, 1)),
-                (4, (1, 0)),
-            ]:
-                if weight & obs == 0:
-                    nbs.append(((x + xo), (y + yo)))
-            for nb in nbs:
+            for xo, yo in NBS_BY_CHAR[ch]:
+                nb = (x + xo, y + yo)
                 if nb not in found:
                     border.append(nb)
                     found.add(nb)
@@ -185,24 +164,20 @@ def part2(data):
                 dotspots.append((x, y))
                 dotcount += 1
     dotidx = 0
-    while True:
-        while dotidx < dotcount:
-            assert dotidx >= 0
+    while dotidx < dotcount:
+        assert dotidx >= 0
 
-            dotspot = dotspots[dotidx]
-            x, y = dotspot
-            nxt_choice = inc_dot(grid[x][y])
-            if nxt_choice is not None:
-                grid[x][y] = nxt_choice
-                if works_with_neighbors(grid, dotspot, nxt_choice):
-                    dotidx += 1
-                    if dotidx < dotcount and isolated_loop_at(grid, dotspot):
-                        dotidx -= 1
-                continue
-            grid[x][y] = "."
-            dotidx -= 1
-        if is_one_loop(grid):
-            break
+        dotspot = dotspots[dotidx]
+        x, y = dotspot
+        nxt_choice = inc_dot(grid[x][y])
+        if nxt_choice is not None:
+            grid[x][y] = nxt_choice
+            if works_with_neighbors(grid, dotspot, nxt_choice):
+                dotidx += 1
+                if dotidx < dotcount and isolated_loop_at(grid, dotspot):
+                    dotidx -= 1
+            continue
+        grid[x][y] = "."
         dotidx -= 1
 
     cost = 0
@@ -215,6 +190,7 @@ def part2(data):
 
 
 if __name__ == "__main__":
+    init()
     data = aoc_util.get_data_lines(9)
     print(part1(data))
     print(part2(data))
