@@ -1,4 +1,4 @@
-import Data.List (mapAccumL, sortOn)
+import Data.List (sortOn)
 import System.Environment (getArgs)
 import Data.Map.Strict qualified as M
 
