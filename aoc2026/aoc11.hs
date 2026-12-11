@@ -33,6 +33,14 @@ part1 = foldl' evalLine 2026
         Shift v -> v + acc
         NegateShift v -> v - acc
 
+-- | A set of accumulator values
+-- The fundamental things one can do with a set of accumulator values are:
+-- *) Ask how many things the set contains
+-- *) Merge two AccSets
+-- *) Given an int x, split an AccSet into two AccSets (l.t. x, g.eq. x)
+-- *) shift everything in an AccSet by a values (i.e. do acc = acc + X)
+-- *) negate everything in a AccSet and shift it (i.e. do acc = X - acc)
+-- *) If it isn't empty, ask what the minimum and maximum values it contains are
 data AccSet
   = Empty
   | Single {acVal :: Int}
@@ -42,6 +50,14 @@ data AccSet
         acLeft :: (Bool, Int, AccSet),
         acRight :: (Bool, Int, AccSet)
       }
+
+-- When I have a Tree, the two children are AccSets that are waiting
+-- for me to possibly apply 'shift' or 'negateShift' operations to
+-- them. (the members are (shouldNegate, shiftAmount, ChildAccSet))
+-- In the middle of "merge" and "shift" operations, you'll see me
+-- apply those pending actions with a function called "reify".
+--
+-- The class constraint I follow is (maxVal (reify acLeft)) < (minVal (reify acRight))
 
 count :: AccSet -> Int
 count Empty = 0
@@ -108,14 +124,15 @@ merge a b
         }
 merge a@(Single {}) b@(Tree {}) = merge b a
 merge a@(Tree {..}) b =
-  let splitPoint = ((min (minVal a) (minVal b)) + (max (maxVal a) (maxVal b))) `div` 2
-      reify (dnegate, dshift, dtree) = if dnegate then negateShift dshift dtree else shift dshift dtree
+  let splitPoint = ((min (minVal a) (minVal b)) + (max (maxVal a) (maxVal b)) + 1) `div` 2
+      reify (neg, sft, tree) = if neg then negateShift sft tree else shift sft tree
       (lla, lra) = splitAt splitPoint (reify acLeft)
-      (rla, rra) = splitAt splitPoint (reify acLeft)
+      (rla, rra) = splitAt splitPoint (reify acRight)
       (lb, rb) = splitAt splitPoint b
       nl = lla `merge` lb `merge` rla
       nr = lra `merge` rb `merge` rra
-   in case (nl, nr) of
+   in -- Note that we now know that mavVal nl < splitPoint <= minVal nr
+      case (nl, nr) of
         (Empty, t) -> t
         (t, Empty) -> t
         _ ->
@@ -126,7 +143,7 @@ merge a@(Tree {..}) b =
               acRight = (False, 0, nr)
             }
 
--- | (less than x, geq x)
+-- | Splits into (less than x, geq x)
 splitAt :: Int -> AccSet -> (AccSet, AccSet)
 splitAt _ Empty = (Empty, Empty)
 splitAt x a@(Single y)
