@@ -13,6 +13,8 @@ def part1(data):
         r"acc = *(?:acc *\+ *(-?\d+)|(-?\d+) *- *acc) *(?:if acc *< *(-?\d+)|if acc *> *(-?\d+))?\s*"
     )
     for line in data:
+        if line.startswith('#'):
+            continue
         m = parser.fullmatch(line)
         if m is None:
             raise ValueError(f"Unparsable {line!r}")
@@ -199,6 +201,8 @@ def part2(data):
     )
     # breakpoint()
     for line in reversed(data):
+        if line.startswith('#'):
+            continue
         m = parser.fullmatch(line)
         if m is None:
             raise ValueError(f"Unparsable {line!r}")
@@ -218,7 +222,8 @@ def part2(data):
             (preserved, _) = acc.split_at(val+1) # {x for x in acc if x <= val}
             (_, newacc) = newacc.split_at(val+1) # {x for x in newacc if x > val}
         acc = newacc.merge(preserved)
-        # print(f"{line} => {acc.dump()}")
+        # print(f"{line} => {acc.count}")
+    # print(f"acc: {acc.count}, {acc.loVal} -> {acc.hiVal}")
     return acc.count
 
 

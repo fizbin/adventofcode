@@ -123,25 +123,39 @@ merge a b
           acRight = (False, 0, a)
         }
 merge a@(Single {}) b@(Tree {}) = merge b a
-merge a@(Tree {..}) b =
-  let splitPoint = ((min (minVal a) (minVal b)) + (max (maxVal a) (maxVal b)) + 1) `div` 2
+merge (Tree {..}) b =
+  let splitPoint = minVal realRight
+      realRight = reify acRight
+      realLeft = reify acLeft
       reify (neg, sft, tree) = if neg then negateShift sft tree else shift sft tree
-      (lla, lra) = splitAt splitPoint (reify acLeft)
-      (rla, rra) = splitAt splitPoint (reify acRight)
-      (lb, rb) = splitAt splitPoint b
-      nl = lla `merge` lb `merge` rla
-      nr = lra `merge` rb `merge` rra
-   in -- Note that we now know that mavVal nl < splitPoint <= minVal nr
-      case (nl, nr) of
-        (Empty, t) -> t
-        (t, Empty) -> t
-        _ ->
-          Tree
-            { acCount = count nl + count nr,
-              acBounds = (minVal nl, maxVal nr),
-              acLeft = (False, 0, nl),
-              acRight = (False, 0, nr)
-            }
+   in case splitAt splitPoint b of
+        (Empty, b') ->
+          let nr = merge b' realRight
+              (_, _, ltree) = acLeft
+           in Tree
+                { acCount = count ltree + count nr,
+                  acBounds = (fst acBounds, maxVal nr),
+                  acLeft = acLeft,
+                  acRight = (False, 0, nr)
+                }
+        (b', Empty) ->
+          let nl = merge b' realLeft
+              (_, _, rtree) = acRight
+           in Tree
+                { acCount = count rtree + count nl,
+                  acBounds = (minVal nl, snd acBounds),
+                  acLeft = (False, 0, nl),
+                  acRight = acRight
+                }
+        (bl, br) ->
+          let nl = merge bl realLeft
+              nr = merge br realRight
+           in Tree
+                { acCount = count nl + count nr,
+                  acBounds = (minVal nl, maxVal nr),
+                  acLeft = (False, 0, nl),
+                  acRight = (False, 0, nr)
+                }
 
 -- | Splits into (less than x, geq x)
 splitAt :: Int -> AccSet -> (AccSet, AccSet)
