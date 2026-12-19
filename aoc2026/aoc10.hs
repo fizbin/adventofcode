@@ -1,6 +1,3 @@
-{-# LANGUAGE LambdaCase #-}
-{-# LANGUAGE RecordWildCards #-}
-
 import Data.Bifunctor (Bifunctor (..))
 import Data.List.Split (splitOn)
 import Data.Map.Strict qualified as M
@@ -34,7 +31,7 @@ getUDLRMap grid = go sSpots $ M.fromList [(s, (0, 0, 0, 0)) | s <- sSpots]
             let dhere = mp M.! pt
              in second (`addDir` dhere) <$> getNeighbors pt
           nbs = concatMap mynbs border
-          nbs' = filter ((/= '#') . (flip (M.findWithDefault '#') grid) . fst) nbs
+          nbs' = filter ((/= '#') . flip (M.findWithDefault '#') grid . fst) nbs
           nbs'' = filter ((`M.notMember` mp) . fst) nbs'
           mp' = M.union mp $ M.fromList nbs''
           border' = map fst nbs''
@@ -45,7 +42,7 @@ part1 scen =
   let grid = M.fromList [((x, y), ch) | (x, row) <- zip [0 ..] scen, (y, ch) <- zip [0 ..] row]
       udlrMap = getUDLRMap grid
       robotMap = M.filter (== '@') grid
-   in sum $ tot <$> (udlrMap M.!) <$> M.keys robotMap
+   in sum $ tot . (udlrMap M.!) <$> M.keys robotMap
 
 part2 :: [String] -> Int
 part2 scen =
@@ -56,7 +53,7 @@ part2 scen =
       nbsDir rs (a, b) = maybeMove (a, b) <$> rs
       nbs rs = map (nbsDir rs) [(-1, 0), (1, 0), (0, -1), (0, 1)]
       extraCost rs = tot $ foldl' (dirWise max) (0, 0, 0, 0) ((udlrMap M.!) <$> rs)
-   in case aStar ((map (,1)) . nbs) (M.keys robotMap) extraCost (all ((== 'S') . (grid M.!))) of
+   in case aStar (map (,1) . nbs) (M.keys robotMap) extraCost (all ((== 'S') . (grid M.!))) of
         Just (_, x) -> x
         Nothing -> 0
 
@@ -68,6 +65,6 @@ main = do
           [] -> "aoc10.in"
           (x : _) -> x
   datalines <- lines <$> readFile filename
-  let scenarios = filter ((/= 0) . length) $ splitOn [""] datalines
+  let scenarios = filter (not . null) $ splitOn [""] datalines
   print $ product $ part1 <$> scenarios
   print $ product $ part2 <$> scenarios

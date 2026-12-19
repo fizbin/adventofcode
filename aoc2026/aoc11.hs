@@ -5,6 +5,8 @@ import System.Environment (getArgs)
 import Text.ParserCombinators.ReadP (ReadP, (+++))
 import Text.ParserCombinators.ReadP qualified as RP
 import Prelude hiding (splitAt)
+import Data.Bifunctor (Bifunctor(..))
+import Control.Monad (forM)
 
 data Instr = Shift Int | NegateShift Int deriving (Show)
 
@@ -82,7 +84,7 @@ shift x Tree {..} =
       (rneg, rshift, rtree) = acRight
    in Tree
         { acCount = acCount,
-          acBounds = (x + fst acBounds, x + snd acBounds),
+          acBounds = bimap (x+) (x+) acBounds,
           acLeft = (lneg, x + lshift, ltree),
           acRight = (rneg, x + rshift, rtree)
         }
@@ -199,7 +201,7 @@ main = do
           (x : _) -> x
   datal <- lines <$> readFile filename
   let preProgram = map (RP.readP_to_S readPIL) datal
-  program <- flip mapM preProgram $ \case
+  program <- forM preProgram $ \case
     (x, "") : _ -> pure x
     s -> ioError $ userError ("unparseable input: " ++ show s)
   print $ part1 program
