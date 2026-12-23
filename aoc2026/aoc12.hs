@@ -1,13 +1,10 @@
 {-# LANGUAGE RecordWildCards #-}
 
-import Control.Monad (forM_)
 import Data.Bifunctor (Bifunctor (..))
 import Data.Char (isSpace)
-import Data.List (intercalate)
 import Data.List.Split (splitOn)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as M
-import Debug.Trace
 import System.Environment (getArgs)
 import Text.ParserCombinators.ReadP (ReadP)
 import Text.ParserCombinators.ReadP qualified as RP
@@ -103,11 +100,6 @@ main = do
           (x : _) -> x
   input <- readFile filename
   let scenarios = map parseRoom $ splitOn "\n\n\n" input
-  -- forM_ scenarios $ \scen -> if (name scen) /= 'T' then (pure ()) else do
-  --   print $ name scen
-  --   putStrLn $ intercalate "\n" (recurseRoom scen)
-  --   putStrLn $ intercalate "\n" (stdRoom scen)
-  -- print (level0 scenarios)
   let final = iterate (levelUp scenarios) (level0 scenarios) !! 9
       snd3 (_, y, _) = y
       thd3 (_, _, z) = z
